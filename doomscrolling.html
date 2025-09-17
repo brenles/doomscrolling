@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOOMSCROLLING - Idle Social Media Game</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            font-family: 'Courier New', monospace;
+            color: white;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        
+        #gameCanvas {
+            border: 2px solid #4a4a4a;
+            background: #0f0f0f;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+        
+        #gameInfo {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 10;
+            font-size: 14px;
+            text-shadow: 0 0 5px rgba(0, 255, 255, 0.8);
+        }
+        
+        #upgradePanel {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 10;
+            font-size: 12px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #4a4a4a;
+            max-width: 200px;
+        }
+        
+        .upgrade-button {
+            background: #2a2a2a;
+            color: white;
+            border: 1px solid #4a4a4a;
+            padding: 5px 10px;
+            margin: 2px;
+            cursor: pointer;
+            border-radius: 3px;
+            font-size: 10px;
+        }
+        
+        .upgrade-button:hover {
+            background: #3a3a3a;
+        }
+        
+        .upgrade-button:disabled {
+            background: #1a1a1a;
+            color: #666;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameInfo">
+        <div>👥 Seguidores: <span id="followers">100</span></div>
+        <div>⚡ Engajamento: <span id="engagement">5</span>/10</div>
+        <div>📊 Pontos: <span id="points">0</span></div>
+    </div>
+    
+    <div id="upgradePanel">
+        <h4>🛠️ Upgrades</h4>
+        <button class="upgrade-button" id="autoLikeMemes">Auto-like Memes (50)</button>
+        <button class="upgrade-button" id="fakeNewsProtection">Fake News Protection (100)</button>
+        <button class="upgrade-button" id="engagementBoost">Engagement Boost (75)</button>
+        <button class="upgrade-button" id="autoComment">Auto-comment (150)</button>
+    </div>
+    
+    <canvas id="gameCanvas" width="800" height="600"></canvas>
+    
+    <script>
+        // ===== CONFIGURAÇÕES GERAIS =====
+        const CONFIG = {
+            CANVAS_WIDTH: 800,
+            CANVAS_HEIGHT: 600,
+            POST_DISPLAY_TIME: 5000, // 5 segundos
+            ENGAGEMENT_DECAY_RATE: 0.001, // Por frame
+            FOLLOWER_LOSS_THRESHOLD: 0.1, // Perde seguidores se engajamento < 0.1
+            FPS: 60
+        };
+        
+        // ===== TIPOS DE POSTAGEM =====
+        const POST_TYPES = {
+            MEME: { name: 'Meme', color: '#ff6b6b', bonus: { share: 2 } },
+            NEWS: { name: 'Notícia', color: '#4ecdc4', bonus: {} },
+            FAKE_NEWS: { name: 'Fake News', color: '#ff9f43', penalty: { share: -1 } },
+            PHOTO: { name: 'Foto', color: '#a8e6cf', bonus: { like: 1 } },
+            RANT: { name: 'Desabafo', color: '#ffd93d', bonus: { comment: 2 } }
+        };
+        
+        // ===== ESTADO DO JOGO =====
+        let gameState = {
+            followers: 100,
+            engagement: 5,
+            points: 0,
+            currentPost: null,
+            postTimer: 0,
+            gameRunning: true,
+            upgrades: {
+                autoLikeMemes: false,
+                fakeNewsProtection: false,
+                engagementBoost: false,
+                autoComment: false
+            },
+            autoActions: {
+                likes: 0,
+                comments: 0
+            }
+        };
+        
+        // ===== SISTEMA DE SOM (PLACEHOLDER) =====
+        const SoundSystem = {
+            playClick: () => console.log('🔊 Click sound'),
+            playLike: () => console.log('🔊 Like sound'),
+            playComment: () => console.log('🔊 Comment sound'),
+            playShare: () => console.log('🔊 Share sound'),
+            playPost: () => console.log('🔊 Post sound'),
+            playUpgrade: () => console.log('🔊 Upgrade sound'),
+            playMusic: () => console.log('🎵 Background music playing')
+        };
+        
+        // ===== SISTEMA DE POSTAGENS =====
+        class PostSystem {
+            static generateRandomPost() {
+                const types = Object.keys(POST_TYPES);
+                const randomType = types[Math.floor(Math.random() * types.length)];
+                const type = POST_TYPES[randomType];
+                
+                const contents = {
+                    MEME: ['"Quando você vê que é segunda-feira"', '"POV: Você tentando ser produtivo"', '"Eu quando vejo notificação do banco"'],
+                    NEWS: ['"Nova descoberta científica surpreende"', '"Política: Últimas atualizações"', '"Economia: Mercado em alta"'],
+                    FAKE_NEWS: ['"CIENTISTAS DESCOBRIRAM..."', '"VOCÊ NÃO VAI ACREDITAR"', '"ELES NÃO QUEREM QUE VOCÊ SAIBA"'],
+                    PHOTO: ['"Foto do meu café da manhã"', '"Selfie no espelho"', '"Pôr do sol de hoje"'],
+                    RANT: ['"Por que as pessoas fazem isso?"', '"Estou cansado de..."', '"Ninguém me entende"']
+                };
+                
+                const content = contents[randomType][Math.floor(Math.random() * contents[randomType].length)];
+                
+                return {
+                    type: randomType,
+                    typeData: type,
+                    content: content,
+                    timestamp: Date.now()
+                };
+            }
+        }
+        
+        // ===== SISTEMA DE INTERAÇÃO =====
+        class InteractionSystem {
+            static like() {
+                SoundSystem.playLike();
+                const points = this.calculatePoints('like');
+                gameState.points += points;
+                gameState.engagement = Math.min(10, gameState.engagement + 0.1);
+                this.updateUI();
+            }
+            
+            static comment() {
+                SoundSystem.playComment();
+                const points = this.calculatePoints('comment');
+                gameState.points += points;
+                gameState.engagement = Math.min(10, gameState.engagement + 0.2);
+                this.updateUI();
+            }
+            
+            static share() {
+                SoundSystem.playShare();
+                const points = this.calculatePoints('share');
+                gameState.points += points;
+                gameState.engagement = Math.min(10, gameState.engagement + 0.3);
+                this.updateUI();
+            }
+            
+            static post() {
+                SoundSystem.playPost();
+                const points = 1;
+                gameState.points += points;
+                gameState.engagement = Math.min(10, gameState.engagement + 0.5);
+                this.updateUI();
+            }
+            
+            static calculatePoints(action) {
+                if (!gameState.currentPost) return 1;
+                
+                const typeData = gameState.currentPost.typeData;
+                let basePoints = 1;
+                
+                // Aplicar bônus/penalidades
+                if (typeData.bonus && typeData.bonus[action]) {
+                    basePoints += typeData.bonus[action];
+                }
+                if (typeData.penalty && typeData.penalty[action]) {
+                    basePoints += typeData.penalty[action];
+                }
+                
+                // Aplicar multiplicador de engajamento
+                const multiplier = 1 + (gameState.engagement / 10);
+                return Math.floor(basePoints * multiplier);
+            }
+            
+            static updateUI() {
+                document.getElementById('followers').textContent = Math.floor(gameState.followers);
+                document.getElementById('engagement').textContent = gameState.engagement.toFixed(1);
+                document.getElementById('points').textContent = gameState.points;
+            }
+        }
+        
+        // ===== SISTEMA DE UPGRADES =====
+        class UpgradeSystem {
+            static init() {
+                document.getElementById('autoLikeMemes').onclick = () => this.buyUpgrade('autoLikeMemes', 50);
+                document.getElementById('fakeNewsProtection').onclick = () => this.buyUpgrade('fakeNewsProtection', 100);
+                document.getElementById('engagementBoost').onclick = () => this.buyUpgrade('engagementBoost', 75);
+                document.getElementById('autoComment').onclick = () => this.buyUpgrade('autoComment', 150);
+            }
+            
+            static buyUpgrade(upgradeName, cost) {
+                if (gameState.points >= cost && !gameState.upgrades[upgradeName]) {
+                    gameState.points -= cost;
+                    gameState.upgrades[upgradeName] = true;
+                    SoundSystem.playUpgrade();
+                    this.updateUpgradeButtons();
+                    InteractionSystem.updateUI();
+                }
+            }
+            
+            static updateUpgradeButtons() {
+                const buttons = {
+                    autoLikeMemes: document.getElementById('autoLikeMemes'),
+                    fakeNewsProtection: document.getElementById('fakeNewsProtection'),
+                    engagementBoost: document.getElementById('engagementBoost'),
+                    autoComment: document.getElementById('autoComment')
+                };
+                
+                Object.keys(buttons).forEach(upgrade => {
+                    if (gameState.upgrades[upgrade]) {
+                        buttons[upgrade].disabled = true;
+                        buttons[upgrade].textContent = '✅ ' + buttons[upgrade].textContent.replace(/\(\d+\)/, '');
+                    }
+                });
+            }
+        }
+        
+        // ===== SISTEMA DE RENDERIZAÇÃO =====
+        class RenderSystem {
+            static init() {
+                this.canvas = document.getElementById('gameCanvas');
+                this.ctx = this.canvas.getContext('2d');
+                this.ctx.font = '16px Courier New';
+                this.ctx.textAlign = 'center';
+            }
+            
+            static clear() {
+                this.ctx.fillStyle = '#0f0f0f';
+                this.ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+            }
+            
+            static renderPost() {
+                if (!gameState.currentPost) return;
+                
+                const post = gameState.currentPost;
+                const centerX = CONFIG.CANVAS_WIDTH / 2;
+                const centerY = CONFIG.CANVAS_HEIGHT / 2;
+                
+                // Fundo da postagem
+                this.ctx.fillStyle = post.typeData.color;
+                this.ctx.fillRect(centerX - 200, centerY - 100, 400, 200);
+                
+                // Borda
+                this.ctx.strokeStyle = '#ffffff';
+                this.ctx.lineWidth = 2;
+                this.ctx.strokeRect(centerX - 200, centerY - 100, 400, 200);
+                
+                // Tipo da postagem
+                this.ctx.fillStyle = '#ffffff';
+                this.ctx.font = 'bold 14px Courier New';
+                this.ctx.fillText(post.typeData.name, centerX, centerY - 60);
+                
+                // Conteúdo
+                this.ctx.font = '12px Courier New';
+                this.ctx.fillText(post.content, centerX, centerY - 20);
+                
+                // Timer
+                const timeLeft = (CONFIG.POST_DISPLAY_TIME - gameState.postTimer) / 1000;
+                this.ctx.fillText(`⏱️ ${timeLeft.toFixed(1)}s`, centerX, centerY + 40);
+                
+                // Botões de interação
+                this.renderButtons(centerX, centerY + 80);
+            }
+            
+            static renderButtons(centerX, y) {
+                const buttons = [
+                    { text: '👍 Curtir', action: 'like', x: centerX - 120 },
+                    { text: '💬 Comentar', action: 'comment', x: centerX - 40 },
+                    { text: '🔄 Compartilhar', action: 'share', x: centerX + 40 },
+                    { text: '📝 Postar', action: 'post', x: centerX + 120 }
+                ];
+                
+                buttons.forEach(button => {
+                    // Fundo do botão
+                    this.ctx.fillStyle = '#2a2a2a';
+                    this.ctx.fillRect(button.x - 30, y - 15, 60, 30);
+                    
+                    // Borda do botão
+                    this.ctx.strokeStyle = '#4a4a4a';
+                    this.ctx.lineWidth = 1;
+                    this.ctx.strokeRect(button.x - 30, y - 15, 60, 30);
+                    
+                    // Texto do botão
+                    this.ctx.fillStyle = '#ffffff';
+                    this.ctx.font = '10px Courier New';
+                    this.ctx.fillText(button.text, button.x, y + 3);
+                });
+            }
+            
+            static renderEngagementBar() {
+                const barWidth = 200;
+                const barHeight = 20;
+                const x = 10;
+                const y = 50;
+                
+                // Fundo da barra
+                this.ctx.fillStyle = '#333333';
+                this.ctx.fillRect(x, y, barWidth, barHeight);
+                
+                // Barra de engajamento
+                const engagementWidth = (gameState.engagement / 10) * barWidth;
+                this.ctx.fillStyle = gameState.engagement > 5 ? '#4ecdc4' : '#ff6b6b';
+                this.ctx.fillRect(x, y, engagementWidth, barHeight);
+                
+                // Borda
+                this.ctx.strokeStyle = '#ffffff';
+                this.ctx.lineWidth = 1;
+                this.ctx.strokeRect(x, y, barWidth, barHeight);
+                
+                // Texto
+                this.ctx.fillStyle = '#ffffff';
+                this.ctx.font = '12px Courier New';
+                this.ctx.textAlign = 'left';
+                this.ctx.fillText('Engajamento', x, y - 5);
+                this.ctx.textAlign = 'center';
+            }
+            
+            static renderGameOver() {
+                this.ctx.fillStyle = 'rgba(0, 0, 0, 0.8)';
+                this.ctx.fillRect(0, 0, CONFIG.CANVAS_WIDTH, CONFIG.CANVAS_HEIGHT);
+                
+                this.ctx.fillStyle = '#ff6b6b';
+                this.ctx.font = 'bold 48px Courier New';
+                this.ctx.textAlign = 'center';
+                this.ctx.fillText('GAME OVER', CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 - 50);
+                
+                this.ctx.fillStyle = '#ffffff';
+                this.ctx.font = '24px Courier New';
+                this.ctx.fillText('Você perdeu todos os seguidores!', CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2);
+                
+                this.ctx.font = '16px Courier New';
+                this.ctx.fillText('Recarregue a página para jogar novamente', CONFIG.CANVAS_WIDTH / 2, CONFIG.CANVAS_HEIGHT / 2 + 50);
+            }
+        }
+        
+        // ===== SISTEMA DE GAME LOOP =====
+        class GameLoop {
+            static init() {
+                RenderSystem.init();
+                UpgradeSystem.init();
+                SoundSystem.playMusic();
+                this.setupEventListeners();
+                this.start();
+            }
+            
+            static setupEventListeners() {
+                RenderSystem.canvas.addEventListener('click', (e) => {
+                    if (!gameState.gameRunning) return;
+                    
+                    const rect = RenderSystem.canvas.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    const centerX = CONFIG.CANVAS_WIDTH / 2;
+                    const centerY = CONFIG.CANVAS_HEIGHT / 2;
+                    
+                    // Verificar cliques nos botões
+                    if (y >= centerY + 65 && y <= centerY + 95) {
+                        if (x >= centerX - 150 && x <= centerX - 90) {
+                            InteractionSystem.like();
+                        } else if (x >= centerX - 70 && x <= centerX - 10) {
+                            InteractionSystem.comment();
+                        } else if (x >= centerX + 10 && x <= centerX + 70) {
+                            InteractionSystem.share();
+                        } else if (x >= centerX + 90 && x <= centerX + 150) {
+                            InteractionSystem.post();
+                        }
+                    }
+                });
+            }
+            
+            static update() {
+                if (!gameState.gameRunning) return;
+                
+                // Atualizar timer da postagem
+                gameState.postTimer += 1000 / CONFIG.FPS;
+                
+                // Gerar nova postagem se necessário
+                if (gameState.postTimer >= CONFIG.POST_DISPLAY_TIME) {
+                    gameState.currentPost = PostSystem.generateRandomPost();
+                    gameState.postTimer = 0;
+                }
+                
+                // Aplicar ações automáticas
+                this.applyAutoActions();
+                
+                // Atualizar engajamento
+                gameState.engagement = Math.max(0, gameState.engagement - CONFIG.ENGAGEMENT_DECAY_RATE);
+                
+                // Verificar perda de seguidores
+                if (gameState.engagement < CONFIG.FOLLOWER_LOSS_THRESHOLD) {
+                    gameState.followers = Math.max(0, gameState.followers - 0.1);
+                }
+                
+                // Verificar game over
+                if (gameState.followers <= 0) {
+                    gameState.gameRunning = false;
+                }
+                
+                // Atualizar UI
+                InteractionSystem.updateUI();
+            }
+            
+            static applyAutoActions() {
+                if (!gameState.currentPost) return;
+                
+                // Auto-like memes
+                if (gameState.upgrades.autoLikeMemes && gameState.currentPost.type === 'MEME') {
+                    if (Math.random() < 0.1) { // 10% chance por frame
+                        InteractionSystem.like();
+                        gameState.autoActions.likes++;
+                    }
+                }
+                
+                // Auto-comment
+                if (gameState.upgrades.autoComment) {
+                    if (Math.random() < 0.05) { // 5% chance por frame
+                        InteractionSystem.comment();
+                        gameState.autoActions.comments++;
+                    }
+                }
+            }
+            
+            static render() {
+                RenderSystem.clear();
+                
+                if (gameState.gameRunning) {
+                    RenderSystem.renderEngagementBar();
+                    RenderSystem.renderPost();
+                } else {
+                    RenderSystem.renderGameOver();
+                }
+            }
+            
+            static gameStep() {
+                this.update();
+                this.render();
+            }
+            
+            static start() {
+                setInterval(() => this.gameStep(), 1000 / CONFIG.FPS);
+            }
+        }
+        
+        // ===== INICIALIZAÇÃO DO JOGO =====
+        window.addEventListener('load', () => {
+            GameLoop.init();
+        });
+    </script>
+</body>
+</html>

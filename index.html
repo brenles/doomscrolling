@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DOOMSCROLLING - Idle Social Media Game</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Barra superior fixa com informações do jogo -->
+    <div id="gameHeader">
+        <div class="header-info">
+            <div class="stat-item">
+                <span class="stat-icon">👥</span>
+                <span id="followers">100</span> seguidores
+            </div>
+            <div class="stat-item">
+                <span class="stat-icon">⚡</span>
+                <span id="engagement">5.0</span>/10 engajamento
+            </div>
+            <div class="stat-item">
+                <span class="stat-icon">📊</span>
+                <span id="points">0</span> pontos
+            </div>
+        </div>
+        
+        <!-- Barra de engajamento -->
+        <div class="engagement-bar-container">
+            <div class="engagement-bar">
+                <div id="engagementFill" class="engagement-fill"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Painel de upgrades -->
+    <div id="upgradePanel">
+        <h4>🛠️ Upgrades</h4>
+        <div class="upgrade-grid">
+            <button class="upgrade-button" id="autoLikeMemes" data-cost="50">
+                <div class="upgrade-icon">🤖</div>
+                <div class="upgrade-text">
+                    <div class="upgrade-name">Auto-like Memes</div>
+                    <div class="upgrade-cost">50 pontos</div>
+                </div>
+            </button>
+            <button class="upgrade-button" id="fakeNewsProtection" data-cost="100">
+                <div class="upgrade-icon">🛡️</div>
+                <div class="upgrade-text">
+                    <div class="upgrade-name">Fake News Protection</div>
+                    <div class="upgrade-cost">100 pontos</div>
+                </div>
+            </button>
+            <button class="upgrade-button" id="engagementBoost" data-cost="75">
+                <div class="upgrade-icon">⚡</div>
+                <div class="upgrade-text">
+                    <div class="upgrade-name">Engagement Boost</div>
+                    <div class="upgrade-cost">75 pontos</div>
+                </div>
+            </button>
+            <button class="upgrade-button" id="autoComment" data-cost="150">
+                <div class="upgrade-icon">💬</div>
+                <div class="upgrade-text">
+                    <div class="upgrade-name">Auto-comment</div>
+                    <div class="upgrade-cost">150 pontos</div>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Container principal do feed -->
+    <div id="feedContainer">
+        <div id="timeline"></div>
+    </div>
+
+    <!-- Modal de Game Over -->
+    <div id="gameOverModal" class="modal hidden">
+        <div class="modal-content">
+            <h2>💀 GAME OVER</h2>
+            <p>Você perdeu todos os seguidores!</p>
+            <p>Seu engajamento caiu muito e ninguém mais te segue.</p>
+            <button id="restartButton" class="restart-button">🔄 Reiniciar Jogo</button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/sound-system.js"></script>
+    <script src="js/user-system.js"></script>
+    <script src="js/post-system.js"></script>
+    <script src="js/interaction-system.js"></script>
+    <script src="js/upgrade-system.js"></script>
+    <script src="js/render-system.js"></script>
+    <script src="js/game-loop.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

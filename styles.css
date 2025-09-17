@@ -1,0 +1,398 @@
+/* ===== RESET E CONFIGURAÇÕES GERAIS ===== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    color: #ffffff;
+    overflow: hidden;
+    height: 100vh;
+}
+
+/* ===== BARRA SUPERIOR FIXA ===== */
+#gameHeader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 2px solid #333;
+    z-index: 1000;
+    padding: 10px 20px;
+}
+
+.header-info {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 10px;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.stat-icon {
+    font-size: 16px;
+}
+
+.engagement-bar-container {
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.engagement-bar {
+    width: 100%;
+    height: 8px;
+    background: #333;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #555;
+}
+
+.engagement-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff6b6b, #4ecdc4);
+    transition: width 0.3s ease;
+    width: 50%;
+}
+
+/* ===== PAINEL DE UPGRADES ===== */
+#upgradePanel {
+    position: fixed;
+    top: 80px;
+    right: 20px;
+    background: rgba(0, 0, 0, 0.8);
+    border: 1px solid #333;
+    border-radius: 8px;
+    padding: 15px;
+    z-index: 999;
+    max-width: 250px;
+    backdrop-filter: blur(5px);
+}
+
+#upgradePanel h4 {
+    margin-bottom: 10px;
+    color: #4ecdc4;
+    font-size: 14px;
+}
+
+.upgrade-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+.upgrade-button {
+    background: #2a2a2a;
+    border: 1px solid #444;
+    border-radius: 6px;
+    padding: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-height: 60px;
+}
+
+.upgrade-button:hover:not(:disabled) {
+    background: #3a3a3a;
+    border-color: #4ecdc4;
+    transform: translateY(-1px);
+}
+
+.upgrade-button:disabled {
+    background: #1a1a1a;
+    color: #666;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.upgrade-icon {
+    font-size: 16px;
+}
+
+.upgrade-text {
+    text-align: center;
+}
+
+.upgrade-name {
+    font-size: 10px;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+.upgrade-cost {
+    font-size: 8px;
+    color: #4ecdc4;
+}
+
+/* ===== CONTAINER DO FEED ===== */
+#feedContainer {
+    position: fixed;
+    top: 120px;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    overflow: hidden;
+    background: #0a0a0a;
+}
+
+#timeline {
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    transform: translateY(0);
+    transition: transform 0.1s linear;
+}
+
+/* ===== POSTS DA TIMELINE ===== */
+.post {
+    background: #1a1a1a;
+    border: 1px solid #333;
+    border-radius: 12px;
+    margin-bottom: 15px;
+    padding: 15px;
+    position: relative;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.post:hover {
+    border-color: #4ecdc4;
+    box-shadow: 0 4px 12px rgba(78, 205, 196, 0.2);
+}
+
+.post-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+    color: white;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.username {
+    font-weight: 600;
+    color: #4ecdc4;
+    font-size: 14px;
+}
+
+.post-type {
+    background: #333;
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+.post-content {
+    margin: 10px 0;
+    line-height: 1.4;
+    font-size: 14px;
+    color: #e0e0e0;
+}
+
+.post-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #333;
+}
+
+.action-button {
+    background: transparent;
+    border: none;
+    color: #666;
+    cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.action-button:hover {
+    background: #2a2a2a;
+    color: #4ecdc4;
+}
+
+.action-button.active {
+    color: #ff6b6b;
+    background: rgba(255, 107, 107, 0.1);
+}
+
+.action-button.liked {
+    color: #ff6b6b;
+}
+
+.action-button.commented {
+    color: #4ecdc4;
+}
+
+.action-button.shared {
+    color: #ffd93d;
+}
+
+.action-button.posted {
+    color: #a8e6cf;
+}
+
+/* ===== CORES DOS TIPOS DE POST ===== */
+.post.meme {
+    border-left: 4px solid #ff6b6b;
+}
+
+.post.news {
+    border-left: 4px solid #4ecdc4;
+}
+
+.post.fake-news {
+    border-left: 4px solid #ff9f43;
+}
+
+.post.photo {
+    border-left: 4px solid #a8e6cf;
+}
+
+.post.rant {
+    border-left: 4px solid #ffd93d;
+}
+
+/* ===== MODAL DE GAME OVER ===== */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+}
+
+.modal.hidden {
+    display: none;
+}
+
+.modal-content {
+    background: #1a1a1a;
+    border: 2px solid #ff6b6b;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    max-width: 400px;
+    box-shadow: 0 10px 30px rgba(255, 107, 107, 0.3);
+}
+
+.modal-content h2 {
+    color: #ff6b6b;
+    margin-bottom: 15px;
+    font-size: 24px;
+}
+
+.modal-content p {
+    margin-bottom: 10px;
+    color: #ccc;
+    line-height: 1.4;
+}
+
+.restart-button {
+    background: #4ecdc4;
+    color: #000;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 20px;
+    transition: all 0.2s ease;
+}
+
+.restart-button:hover {
+    background: #3bb5a8;
+    transform: translateY(-1px);
+}
+
+/* ===== ANIMAÇÕES ===== */
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.post {
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.action-button:active {
+    animation: pulse 0.2s ease;
+}
+
+/* ===== RESPONSIVIDADE ===== */
+@media (max-width: 768px) {
+    .header-info {
+        gap: 15px;
+        font-size: 12px;
+    }
+    
+    #upgradePanel {
+        right: 10px;
+        max-width: 200px;
+    }
+    
+    .upgrade-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    #timeline {
+        padding: 10px;
+    }
+    
+    .post {
+        padding: 12px;
+    }
+}
